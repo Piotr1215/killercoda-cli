@@ -39,7 +39,9 @@ def validate_course(course_path: str) -> tuple[bool, str]:
                 return False, "Empty JSON object in index.json"
 
         # Validate required fields
-        if not all(key in index_data and index_data[key] for key in ["title", "description", "details"]):
+        if not all(
+            key in index_data and index_data[key] for key in ["title", "description", "details"]
+        ):
             return False, "Missing required fields"
 
         if "steps" not in index_data["details"] or not index_data["details"]["steps"]:
@@ -82,6 +84,7 @@ def validate_all(base_path: str) -> bool:
     Returns:
         bool: True if valid, False otherwise
     """
+
     def print_status(check: str, status: bool, message: str = ""):
         symbol = "[+]" if status else "[-]"
         result = "ok" if status else "failed"

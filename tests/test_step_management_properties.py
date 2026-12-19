@@ -54,7 +54,7 @@ class TestStepManagementProperties(unittest.TestCase):
                 num,
                 i,
                 f"Gap detected at position {i}: expected {i}, got {num}. "
-                f"Insert position: {insert_position}, Numbers: {step_numbers}"
+                f"Insert position: {insert_position}, Numbers: {step_numbers}",
             )
 
     @given(st.integers(min_value=1, max_value=50))
@@ -87,7 +87,7 @@ class TestStepManagementProperties(unittest.TestCase):
             self.assertEqual(
                 new_num,
                 old_num + 1,
-                f"Step {old_num} should be renamed to {old_num + 1}, got {new_num}"
+                f"Step {old_num} should be renamed to {old_num + 1}, got {new_num}",
             )
 
     @given(st.integers(min_value=1, max_value=20))
@@ -113,7 +113,7 @@ class TestStepManagementProperties(unittest.TestCase):
             self.assertGreaterEqual(
                 step_num,
                 insert_position,
-                f"Step {step_num} should not be renamed when inserting at {insert_position}"
+                f"Step {step_num} should not be renamed when inserting at {insert_position}",
             )
 
         # Verify all steps >= insert_position are in the plan
@@ -121,7 +121,7 @@ class TestStepManagementProperties(unittest.TestCase):
         self.assertEqual(
             sorted(renamed_step_nums),
             sorted(expected_renames),
-            f"Missing or extra renames for insertion at {insert_position}"
+            f"Missing or extra renames for insertion at {insert_position}",
         )
 
     @given(st.lists(st.integers(min_value=1, max_value=100), min_size=1, max_size=50, unique=True))
@@ -144,7 +144,7 @@ class TestStepManagementProperties(unittest.TestCase):
         self.assertEqual(
             len(renaming_plan),
             len(step_numbers),
-            f"All {len(step_numbers)} steps should be renamed when inserting at position 1"
+            f"All {len(step_numbers)} steps should be renamed when inserting at position 1",
         )
 
     @given(st.integers(min_value=1, max_value=10))
@@ -191,17 +191,14 @@ class TestStepManagementProperties(unittest.TestCase):
 
             # Verify old number exists
             self.assertIn(
-                old_num,
-                active_numbers,
-                f"Cannot rename {old_name}: step {old_num} doesn't exist"
+                old_num, active_numbers, f"Cannot rename {old_name}: step {old_num} doesn't exist"
             )
 
             # Verify new number is free (no conflict)
             self.assertNotIn(
                 new_num,
                 active_numbers,
-                f"Conflict: Cannot rename {old_name} to {new_name}, "
-                f"step {new_num} already exists"
+                f"Conflict: Cannot rename {old_name} to {new_name}, step {new_num} already exists",
             )
 
             # Apply the rename
@@ -229,9 +226,9 @@ class TestStepManagementProperties(unittest.TestCase):
         from unittest.mock import patch
 
         def mock_isdir(path):
-            return not path.endswith('.md') and path.startswith('step')
+            return not path.endswith(".md") and path.startswith("step")
 
-        with patch('os.path.isdir', side_effect=mock_isdir):
+        with patch("os.path.isdir", side_effect=mock_isdir):
             result = get_current_steps_dict(all_items)
 
             # All returned keys should be positive integers
@@ -241,10 +238,7 @@ class TestStepManagementProperties(unittest.TestCase):
 
             # All returned values should start with "step"
             for value in result.values():
-                self.assertTrue(
-                    value.startswith("step"),
-                    f"Value {value} should start with 'step'"
-                )
+                self.assertTrue(value.startswith("step"), f"Value {value} should start with 'step'")
 
             # Should include our known valid items (if they match the pattern)
             self.assertIn(1, result)
@@ -252,5 +246,5 @@ class TestStepManagementProperties(unittest.TestCase):
             self.assertIn(10, result)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

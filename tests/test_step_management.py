@@ -17,7 +17,7 @@ class TestStepManagement(unittest.TestCase):
         """Test get_current_steps_dict with empty directory"""
         self.assertEqual(get_current_steps_dict([]), {})
 
-    @patch('os.path.isdir')
+    @patch("os.path.isdir")
     def test_get_current_steps_dict_mixed_items(self, mock_isdir):
         """Test get_current_steps_dict with mixed items"""
         mock_isdir.side_effect = lambda path: path in ["step1", "step10"]
@@ -64,8 +64,8 @@ class TestStepManagement(unittest.TestCase):
         expected = []
         self.assertEqual(result, expected)
 
-    @patch('os.path.isdir')
-    @patch('os.path.isfile')
+    @patch("os.path.isdir")
+    @patch("os.path.isfile")
     def test_calculate_renaming_operations_directories(self, mock_isfile, mock_isdir):
         """Test calculate_renaming_operations with directory steps"""
         mock_isdir.return_value = True
@@ -80,7 +80,7 @@ class TestStepManagement(unittest.TestCase):
             [("rename", "step1", "step2"), ("rename", "step2/step1.md", "step2/step2.md")],
         )
 
-    @patch('os.path.isdir')
+    @patch("os.path.isdir")
     def test_calculate_renaming_operations_md_files(self, mock_isdir):
         """Test calculate_renaming_operations with .md files"""
         mock_isdir.return_value = False
@@ -136,8 +136,16 @@ class TestStepManagement(unittest.TestCase):
         current_data = {
             "details": {
                 "steps": [
-                    {"title": "Step 1", "text": "step1/step1.md", "background": "step1/background.sh"},
-                    {"title": "Step 2", "text": "step2/step2.md", "background": "step2/background.sh"}
+                    {
+                        "title": "Step 1",
+                        "text": "step1/step1.md",
+                        "background": "step1/background.sh",
+                    },
+                    {
+                        "title": "Step 2",
+                        "text": "step2/step2.md",
+                        "background": "step2/background.sh",
+                    },
                 ]
             }
         }
@@ -164,8 +172,12 @@ class TestStepManagement(unittest.TestCase):
         current_data = {
             "details": {
                 "steps": [
-                    {"title": "Step 1", "text": "step1/step1.md", "background": "step1/background.sh"},
-                    {"title": "Step 2", "text": "step2/step2.md", "verify": "step2/verify.sh"}
+                    {
+                        "title": "Step 1",
+                        "text": "step1/step1.md",
+                        "background": "step1/background.sh",
+                    },
+                    {"title": "Step 2", "text": "step2/step2.md", "verify": "step2/verify.sh"},
                 ]
             }
         }
@@ -178,6 +190,7 @@ class TestStepManagement(unittest.TestCase):
         self.assertEqual(new_step["text"], "step2/step2.md")
         self.assertEqual(new_step["verify"], "step2/verify.sh")
         self.assertNotIn("background", new_step)
+
 
 if __name__ == "__main__":
     unittest.main()

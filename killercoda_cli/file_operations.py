@@ -23,6 +23,7 @@ class FileOperation:
     - 'chmod': Change file permissions
     - 'rename': Rename file or directory
     """
+
     def __init__(
         self,
         operation: str,
@@ -75,11 +76,11 @@ class FileOperation:
             raise ValueError("Path cannot be empty")
 
         # Check for null bytes
-        if '\x00' in path:
+        if "\x00" in path:
             raise ValueError(f"Path contains null byte: {path}")
 
         # Check for newlines and other control characters
-        if '\n' in path or '\r' in path:
+        if "\n" in path or "\r" in path:
             raise ValueError(f"Path contains invalid character: {path}")
 
         # Decode URL-encoded characters to detect hidden path traversal
@@ -90,13 +91,13 @@ class FileOperation:
             raise ValueError(f"Absolute path not allowed: {path}")
 
         # Check for path traversal
-        if '..' in decoded_path:
+        if ".." in decoded_path:
             raise ValueError(f"Path traversal not allowed: {path}")
 
         # Normalize path and verify it doesn't escape current directory
         try:
             normalized = os.path.normpath(decoded_path)
-            if normalized.startswith('..') or os.path.isabs(normalized):
+            if normalized.startswith("..") or os.path.isabs(normalized):
                 raise ValueError(f"Path traversal not allowed: {path}")
         except (ValueError, TypeError) as e:
             raise ValueError(f"Invalid path: {path}") from e
@@ -120,8 +121,10 @@ class FileOperation:
         String representation of the FileOperation instance.
         Includes all attributes for debugging purposes.
         """
-        return (f"FileOperation(operation={self.operation}, path={self.path}, "
-                f"content={self.content}, mode={self.mode})")
+        return (
+            f"FileOperation(operation={self.operation}, path={self.path}, "
+            f"content={self.content}, mode={self.mode})"
+        )
 
 
 def _tree_fallback(directory=".", prefix=""):
@@ -136,6 +139,7 @@ def _tree_fallback(directory=".", prefix=""):
         str: Directory tree as formatted string
     """
     import os
+
     output = []
     try:
         entries = sorted(os.listdir(directory))
@@ -143,7 +147,9 @@ def _tree_fallback(directory=".", prefix=""):
         return f"{prefix}[Permission Denied]\n"
 
     # Filter out hidden files/dirs and common ignore patterns
-    entries = [e for e in entries if not e.startswith('.') and e not in ['__pycache__', 'node_modules']]
+    entries = [
+        e for e in entries if not e.startswith(".") and e not in ["__pycache__", "node_modules"]
+    ]
 
     for i, entry in enumerate(entries):
         path = os.path.join(directory, entry)
@@ -168,12 +174,7 @@ def get_tree_structure():
         str: Directory tree as formatted string
     """
     try:
-        result = subprocess.run(
-            ["tree"],
-            capture_output=True,
-            check=False,
-            timeout=5
-        )
+        result = subprocess.run(["tree"], capture_output=True, check=False, timeout=5)
         if result.returncode == 0:
             return result.stdout.decode("utf-8")
     except (FileNotFoundError, subprocess.TimeoutExpired):

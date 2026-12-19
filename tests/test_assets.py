@@ -6,10 +6,12 @@ import unittest
 # real filesystem access and the cookiecutter operation is difficult
 # to mock completely in a reliable way
 
+
 class TestAssets(unittest.TestCase):
     def test_placeholder(self):
         """Placeholder test to ensure the test file is recognized"""
         self.assertTrue(True)
+
 
 if __name__ == "__main__":
     unittest.main()

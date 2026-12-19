@@ -69,7 +69,7 @@ def get_user_input(steps_dict, step_title_input, step_number_input):
             break
         else:
             raise ValueError(
-                f"Invalid step number: {step_number_input}. Please enter a valid step number between 1 and {highest_step_num+1}."
+                f"Invalid step number: {step_number_input}. Please enter a valid step number between 1 and {highest_step_num + 1}."
             )
     return step_title, step_number
 
@@ -131,9 +131,7 @@ def calculate_renaming_operations(renaming_plan):
         else:
             # Handle standalone markdown file
             new_step_md = f"{new_name}.md"
-            file_operations.append(
-                FileOperation("rename", old_name, content=new_step_md)
-            )
+            file_operations.append(FileOperation("rename", old_name, content=new_step_md))
     return file_operations
 
 

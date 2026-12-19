@@ -102,7 +102,7 @@ def main():
         step_title_input = input("Enter the title for the new step: ")
         highest_step_num = max(steps_dict.keys(), default=0)
         step_number_input = input(
-            f"Enter the step number to insert the new step at (1-{highest_step_num+1}): "
+            f"Enter the step number to insert the new step at (1-{highest_step_num + 1}): "
         )
         step_type = input("Enter the type of step (r for regular or v for verify): ")
 

@@ -24,9 +24,9 @@ class TestCLI(unittest.TestCase):
             mock_run.return_value.returncode = 0
             tree_structure = cli.get_tree_structure()
             expected_output = mock_output
-            assert (
-                tree_structure == expected_output
-            ), "The tree structure output was not as expected."
+            assert tree_structure == expected_output, (
+                "The tree structure output was not as expected."
+            )
 
     def test_generate_diff(self):
         old_tree = "old\nstructure\n"
@@ -35,17 +35,15 @@ class TestCLI(unittest.TestCase):
         with patch("difflib.unified_diff", return_value=expected_diff) as mock_diff:
             diff = cli.generate_diff(old_tree, new_tree)
             mock_diff.assert_called_once()
-            assert (
-                diff == expected_diff
-            ), "The generated diff output was not as expected."
+            assert diff == expected_diff, "The generated diff output was not as expected."
 
     def test_get_current_steps_dict(self):
         directory_items = ["step1", "step2", "step3.md", "not_a_step", "stepX"]
         expected_dict = cli.get_current_steps_dict(directory_items)
         steps_dict = cli.get_current_steps_dict(directory_items)
-        assert (
-            steps_dict == expected_dict
-        ), "The steps dictionary did not match the expected output."
+        assert steps_dict == expected_dict, (
+            "The steps dictionary did not match the expected output."
+        )
 
     @mock.patch("os.path.isdir", return_value=True)
     def test_get_current_steps_dict_ignores_invalid(self, mock_isdir):
@@ -60,18 +58,16 @@ class TestCLI(unittest.TestCase):
         step_number_input = "4"
         expected_output = (step_title_input, int(step_number_input))
         user_input = cli.get_user_input(steps_dict, step_title_input, step_number_input)
-        assert (
-            user_input == expected_output
-        ), "The user input did not match the expected output."
+        assert user_input == expected_output, "The user input did not match the expected output."
 
     def test_plan_renaming(self):
         steps_dict = {1: "step1", 2: "step2", 3: "step3.md"}
         insert_step_num = 2
         expected_plan = [("step3.md", "step4"), ("step2", "step3")]
         renaming_plan = cli.plan_renaming(steps_dict, insert_step_num)
-        assert (
-            renaming_plan == expected_plan
-        ), "The renaming plan did not match the expected output."
+        assert renaming_plan == expected_plan, (
+            "The renaming plan did not match the expected output."
+        )
 
     def test_calculate_renaming_operations(self):
         """A step directory moves as a whole, then its markdown file gets the new number."""
@@ -85,7 +81,9 @@ class TestCLI(unittest.TestCase):
 
         with patch("os.path.isdir", return_value=True), patch("os.path.isfile", return_value=True):
             operations = cli.calculate_renaming_operations(renaming_plan)
-            assert operations == expected_operations, "The calculated file operations did not match the expected output."
+            assert operations == expected_operations, (
+                "The calculated file operations did not match the expected output."
+            )
 
     def test_calculate_new_step_file_operations(self):
         insert_step_num = 4
@@ -115,9 +113,9 @@ class TestCLI(unittest.TestCase):
         #  mode = f"{op.mode}" if op.mode is not None else "None"
         #  print(op.operation, op.path, content, mode)
 
-        assert (
-            operations == expected_operations
-        ), "The new step file operations did not match the expected output."
+        assert operations == expected_operations, (
+            "The new step file operations did not match the expected output."
+        )
 
     def test_calculate_index_json_updates_for_verify(self):
         insert_step_num = 2
@@ -163,9 +161,9 @@ class TestCLI(unittest.TestCase):
         updated_data = cli.calculate_index_json_updates(
             insert_step_num, step_title, current_index_data, step_type
         )
-        assert (
-            updated_data == expected_data
-        ), "The updated index.json data did not match the expected output."
+        assert updated_data == expected_data, (
+            "The updated index.json data did not match the expected output."
+        )
 
     def test_calculate_index_json_updates(self):
         insert_step_num = 2
@@ -211,9 +209,9 @@ class TestCLI(unittest.TestCase):
         updated_data = cli.calculate_index_json_updates(
             insert_step_num, step_title, current_index_data, step_type
         )
-        assert (
-            updated_data == expected_data
-        ), "The updated index.json data did not match the expected output."
+        assert updated_data == expected_data, (
+            "The updated index.json data did not match the expected output."
+        )
 
     @mock.patch("sys.argv", ["killercoda-cli", "--version"])
     @mock.patch("builtins.print")
