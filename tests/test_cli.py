@@ -4,6 +4,7 @@ from unittest import mock
 from unittest.mock import patch
 
 from killercoda_cli import cli
+from killercoda_cli.__about__ import __version__
 from killercoda_cli.file_operations import FileOperation
 
 
@@ -214,30 +215,45 @@ class TestCLI(unittest.TestCase):
             updated_data == expected_data
         ), "The updated index.json data did not match the expected output."
 
-
-if __name__ == "__main__":
-    unittest.main()
-    @mock.patch("builtins.open", new_callable=mock.mock_open)
-    @mock.patch("json.dump")
-    @mock.patch("os.path.exists", return_value=False)
-    def test_init_project(self, mock_exists, mock_json_dump, mock_open):
-        cli.init_project()
-        mock_open.assert_called_once_with("index.json", "w")
-        mock_json_dump.assert_called_once()
-        expected_index_data = {
-            "details": {
-                "title": "Project Title",
-                "description": "Project Description",
-                "steps": [],
-            }
-        }
-        args, kwargs = mock_json_dump.call_args
-        self.assertEqual(args[0], expected_index_data, "The index.json data does not match the expected structure.")
-        self.assertTrue("ensure_ascii" in kwargs and not kwargs["ensure_ascii"], "ensure_ascii should be False.")
-        self.assertTrue("indent" in kwargs and kwargs["indent"] == 4, "Indentation should be set to 4.")
-
     @mock.patch("sys.argv", ["killercoda-cli", "--version"])
     @mock.patch("builtins.print")
     def test_version_flag(self, mock_print):
         cli.main()
-        mock_print.assert_called_with(f"killercoda-cli v{cli.__about__.__version__}")
+        mock_print.assert_called_with(f"killercoda-cli v{__version__}")
+
+    @mock.patch("builtins.print")
+    def test_help_flag(self, mock_print):
+        for flag in ("-h", "--help"):
+            with self.subTest(flag=flag), patch("sys.argv", ["killercoda-cli", flag]):
+                mock_print.reset_mock()
+                cli.main()
+                self.assertIn("index.json", mock_print.call_args.args[0])
+
+    def test_init_and_assets_run_their_command(self):
+        for command, function in (("init", "init_project"), ("assets", "generate_assets")):
+            with self.subTest(command=command), patch(
+                "sys.argv", ["killercoda-cli", command]
+            ), patch(f"killercoda_cli.cli.{function}") as run, patch(
+                "killercoda_cli.cli.get_tree_structure"
+            ) as insert_step:
+                cli.main()
+                run.assert_called_once_with()
+                insert_step.assert_not_called()
+
+    def test_validate_exits_with_its_verdict(self):
+        cases = (
+            (["validate"], ".", True, 0),
+            (["validate", "--path", "course"], "course", False, 1),
+        )
+        for arguments, path, is_valid, status in cases:
+            with self.subTest(arguments=arguments), patch(
+                "sys.argv", ["killercoda-cli", *arguments]
+            ), patch("killercoda_cli.cli.validate_all", return_value=is_valid) as validate:
+                with self.assertRaises(SystemExit) as stopped:
+                    cli.main()
+                self.assertEqual(stopped.exception.code, status)
+                validate.assert_called_once_with(path)
+
+
+if __name__ == "__main__":
+    unittest.main()

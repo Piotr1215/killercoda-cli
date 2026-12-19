@@ -86,7 +86,6 @@ def main():
                 path = sys.argv[3] if len(sys.argv) > 3 and sys.argv[2] == "--path" else "."
                 success = validate_all(path)
                 sys.exit(0 if success else 1)
-                return
 
         # Interactive mode for step management
         old_tree_structure = get_tree_structure()
