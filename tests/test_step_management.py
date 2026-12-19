@@ -69,18 +69,16 @@ class TestStepManagement(unittest.TestCase):
     def test_calculate_renaming_operations_directories(self, mock_isfile, mock_isdir):
         """Test calculate_renaming_operations with directory steps"""
         mock_isdir.return_value = True
-        mock_isfile.side_effect = lambda path: path.endswith("step1.md") or path.endswith("background.sh")
+        mock_isfile.side_effect = lambda path: path == "step1/step1.md"
 
         renaming_plan = [("step1", "step2")]
         operations = calculate_renaming_operations(renaming_plan)
 
-        # Check for makedirs and file operations
-        self.assertEqual(operations[0].operation, "makedirs")
-        self.assertEqual(operations[0].path, "step2")
-
-        # Check for rename operations for background.sh and step1.md
-        self.assertTrue(any(op.operation == "rename" and op.path == "step1/background.sh" for op in operations))
-        self.assertTrue(any(op.operation == "rename" and op.path == "step1/step1.md" for op in operations))
+        # The directory is renamed as a whole, then the markdown file in it
+        self.assertEqual(
+            [(op.operation, op.path, op.content) for op in operations],
+            [("rename", "step1", "step2"), ("rename", "step2/step1.md", "step2/step2.md")],
+        )
 
     @patch('os.path.isdir')
     def test_calculate_renaming_operations_md_files(self, mock_isdir):
@@ -90,11 +88,11 @@ class TestStepManagement(unittest.TestCase):
         renaming_plan = [("step1.md", "step2")]
         operations = calculate_renaming_operations(renaming_plan)
 
-        # Should have a rename operation for the .md file
-        self.assertEqual(len(operations), 2)  # makedirs + rename
-        self.assertEqual(operations[1].operation, "rename")
-        self.assertEqual(operations[1].path, "step1.md")
-        self.assertEqual(operations[1].content, "step2.md")
+        # Only the .md file is renamed: an empty step2/ beside step2.md would be a second step 2
+        self.assertEqual(len(operations), 1)
+        self.assertEqual(operations[0].operation, "rename")
+        self.assertEqual(operations[0].path, "step1.md")
+        self.assertEqual(operations[0].content, "step2.md")
 
     def test_calculate_new_step_file_operations_regular(self):
         """Test calculate_new_step_file_operations for regular step"""

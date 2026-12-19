@@ -72,50 +72,17 @@ class TestCLI(unittest.TestCase):
             renaming_plan == expected_plan
         ), "The renaming plan did not match the expected output."
 
-    def test_calculate_renaming_operations_with_verify(self):
-        renaming_plan = [("step2", "step3"), ("step1", "step2")]
-        expected_operations = [
-            FileOperation("makedirs", "step3"),
-            FileOperation("rename", "step2/background.sh", "step3/background.sh"),
-            FileOperation("rename", "step2/foreground.sh", "step3/foreground.sh"),
-            FileOperation("rename", "step2/verify.sh", "step3/verify.sh"),
-            FileOperation("rename", "step2/step2.md", "step3/step3.md"),
-            FileOperation("makedirs", "step2"),
-            FileOperation("rename", "step1/background.sh", "step2/background.sh"),
-            FileOperation("rename", "step1/foreground.sh", "step2/foreground.sh"),
-            FileOperation("rename", "step1/verify.sh", "step2/verify.sh"),
-            FileOperation("rename", "step1/step1.md", "step2/step2.md"),
-        ]
-
-        # Mock os.path.isdir and os.path.isfile
-        with patch("os.path.isdir", return_value=True), patch("os.path.isfile") as mock_isfile:
-            # Mock os.path.isfile to return True for specific files
-            def isfile_side_effect(path):
-                return path in ["step2/background.sh", "step2/foreground.sh", "step2/step2.md", "step2/verify.sh", "step1/background.sh", "step1/foreground.sh", "step1/step1.md", "step1/verify.sh"]
-            mock_isfile.side_effect = isfile_side_effect
-
-            operations = cli.calculate_renaming_operations(renaming_plan)
-            assert operations == expected_operations, "The calculated file operations did not match the expected output."
     def test_calculate_renaming_operations(self):
+        """A step directory moves as a whole, then its markdown file gets the new number."""
         renaming_plan = [("step2", "step3"), ("step1", "step2")]
         expected_operations = [
-            FileOperation("makedirs", "step3"),
-            FileOperation("rename", "step2/background.sh", "step3/background.sh"),
-            FileOperation("rename", "step2/foreground.sh", "step3/foreground.sh"),
-            FileOperation("rename", "step2/step2.md", "step3/step3.md"),
-            FileOperation("makedirs", "step2"),
-            FileOperation("rename", "step1/background.sh", "step2/background.sh"),
-            FileOperation("rename", "step1/foreground.sh", "step2/foreground.sh"),
-            FileOperation("rename", "step1/step1.md", "step2/step2.md"),
+            FileOperation("rename", "step2", "step3"),
+            FileOperation("rename", "step3/step2.md", "step3/step3.md"),
+            FileOperation("rename", "step1", "step2"),
+            FileOperation("rename", "step2/step1.md", "step2/step2.md"),
         ]
 
-        # Mock os.path.isdir and os.path.isfile
-        with patch("os.path.isdir", return_value=True), patch("os.path.isfile") as mock_isfile:
-            # Mock os.path.isfile to return True for specific files
-            def isfile_side_effect(path):
-                return path in ["step2/background.sh", "step2/foreground.sh", "step2/step2.md", "step1/background.sh", "step1/foreground.sh", "step1/step1.md"]
-            mock_isfile.side_effect = isfile_side_effect
-
+        with patch("os.path.isdir", return_value=True), patch("os.path.isfile", return_value=True):
             operations = cli.calculate_renaming_operations(renaming_plan)
             assert operations == expected_operations, "The calculated file operations did not match the expected output."
 
