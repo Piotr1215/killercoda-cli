@@ -154,7 +154,7 @@ class TestFileOperationsSecurity(unittest.TestCase):
             with self.subTest(path=unicode_path):
                 # Should either work or fail gracefully (not crash)
                 try:
-                    op = FileOperation("write_file", unicode_path, content="test")
+                    FileOperation("write_file", unicode_path, content="test")
                     # If it succeeds, verify path is still safe
                     resolved = os.path.abspath(unicode_path)
                     current_dir = os.getcwd()
@@ -220,7 +220,7 @@ class TestFileOperationsSecurity(unittest.TestCase):
             with self.subTest(mode=oct(mode)):
                 # This is more of a warning than a hard error
                 # But in security-critical environments, might want to prevent
-                op = FileOperation("chmod", "test.txt", mode=mode)
+                FileOperation("chmod", "test.txt", mode=mode)
                 # Document that this is allowed but potentially dangerous
                 # A stricter implementation might raise ValueError here
 

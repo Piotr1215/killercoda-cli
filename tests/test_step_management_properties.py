@@ -7,7 +7,9 @@ for all valid inputs, not just specific examples.
 """
 
 import unittest
-from hypothesis import given, strategies as st, assume
+
+from hypothesis import assume, given
+from hypothesis import strategies as st
 
 from killercoda_cli.step_management import (
     get_current_steps_dict,
@@ -115,7 +117,7 @@ class TestStepManagementProperties(unittest.TestCase):
             )
 
         # Verify all steps >= insert_position are in the plan
-        expected_renames = [i for i in range(insert_position, 16)]
+        expected_renames = list(range(insert_position, 16))
         self.assertEqual(
             sorted(renamed_step_nums),
             sorted(expected_renames),
@@ -224,7 +226,6 @@ class TestStepManagementProperties(unittest.TestCase):
         all_items = random_items + valid_items
 
         # Mock os.path.isdir to return True for non-.md items
-        import os
         from unittest.mock import patch
 
         def mock_isdir(path):
@@ -234,7 +235,7 @@ class TestStepManagementProperties(unittest.TestCase):
             result = get_current_steps_dict(all_items)
 
             # All returned keys should be positive integers
-            for key in result.keys():
+            for key in result:
                 self.assertIsInstance(key, int)
                 self.assertGreater(key, 0)
 
