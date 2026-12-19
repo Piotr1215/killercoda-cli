@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 import os
-import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -33,7 +32,7 @@ class TestFileOperations(unittest.TestCase):
         self.assertNotEqual(op1, op3)
         self.assertNotEqual(op1, "not_an_operation")
 
-    @patch('subprocess.run')
+    @patch("subprocess.run")
     def test_get_tree_structure(self, mock_run):
         """Test get_tree_structure with mocked subprocess"""
         mock_run.return_value.stdout = b"mock tree output"
@@ -86,7 +85,7 @@ class TestFileOperations(unittest.TestCase):
             original_dir = os.getcwd()
             try:
                 os.chdir(tmpdir)  # Use relative paths from temp directory
-                with open("test_script.sh", 'w') as f:
+                with open("test_script.sh", "w") as f:
                     f.write("#!/bin/sh\necho test")
 
                 operations = [FileOperation("chmod", "test_script.sh", mode=0o755)]
@@ -103,7 +102,7 @@ class TestFileOperations(unittest.TestCase):
             original_dir = os.getcwd()
             try:
                 os.chdir(tmpdir)  # Use relative paths from temp directory
-                with open("source.txt", 'w') as f:
+                with open("source.txt", "w") as f:
                     f.write("test content")
 
                 operations = [FileOperation("rename", "source.txt", content="target.txt")]
@@ -113,6 +112,7 @@ class TestFileOperations(unittest.TestCase):
                 self.assertTrue(os.path.exists("target.txt"))
             finally:
                 os.chdir(original_dir)
+
 
 if __name__ == "__main__":
     unittest.main()

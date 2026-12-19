@@ -28,10 +28,10 @@ class TestValidation(unittest.TestCase):
                     {
                         "title": "Step 1",
                         "text": "step1/step1.md",
-                        "background": "step1/background.sh"
+                        "background": "step1/background.sh",
                     }
                 ]
-            }
+            },
         }
 
         with open(index_path, "w") as f:
@@ -89,11 +89,7 @@ class TestValidation(unittest.TestCase):
         """Test validation with missing steps field"""
         index_path = os.path.join(self.course_dir, "index.json")
         with open(index_path, "w") as f:
-            json.dump({
-                "title": "Test Course",
-                "description": "Test Description",
-                "details": {}
-            }, f)
+            json.dump({"title": "Test Course", "description": "Test Description", "details": {}}, f)
 
         is_valid, message = validate_course(self.course_dir)
         self.assertFalse(is_valid)
@@ -133,7 +129,7 @@ class TestValidation(unittest.TestCase):
         self.assertFalse(is_valid)
         self.assertIn("Missing background script", message)
 
-    @patch('builtins.print')
+    @patch("builtins.print")
     def test_validate_all_empty_directory(self, mock_print):
         """Test validate_all with empty directory"""
         result = validate_all(self.course_dir)
@@ -144,12 +140,17 @@ class TestValidation(unittest.TestCase):
         empty_ok_called = False
         for call in mock_print.call_args_list:
             args, _ = call
-            if len(args) > 0 and isinstance(args[0], str) and "empty" in args[0].lower() and "ok" in args[0].lower():
+            if (
+                len(args) > 0
+                and isinstance(args[0], str)
+                and "empty" in args[0].lower()
+                and "ok" in args[0].lower()
+            ):
                 empty_ok_called = True
                 break
         self.assertTrue(empty_ok_called, "No print call found with 'empty' and 'ok'")
 
-    @patch('builtins.print')
+    @patch("builtins.print")
     def test_validate_all_missing_index(self, mock_print):
         """Test validate_all with missing index.json but non-empty directory"""
         # Create dummy file to make directory non-empty
@@ -164,12 +165,18 @@ class TestValidation(unittest.TestCase):
         missing_index_called = False
         for call in mock_print.call_args_list:
             args, _ = call
-            if len(args) > 0 and isinstance(args[0], str) and "index.json" in args[0] and "failed" in args[0] and "not found" in args[0].lower():
+            if (
+                len(args) > 0
+                and isinstance(args[0], str)
+                and "index.json" in args[0]
+                and "failed" in args[0]
+                and "not found" in args[0].lower()
+            ):
                 missing_index_called = True
                 break
         self.assertTrue(missing_index_called, "No print call found about missing index.json")
 
-    @patch('builtins.print')
+    @patch("builtins.print")
     def test_validate_all_valid_course(self, mock_print):
         """Test validate_all with valid course"""
         self.create_valid_course()
@@ -179,7 +186,7 @@ class TestValidation(unittest.TestCase):
         mock_print.assert_any_call("[+]json-syntax                                        ok")
         mock_print.assert_any_call("[+]step-1                                             ok")
 
-    @patch('builtins.print')
+    @patch("builtins.print")
     def test_validate_all_invalid_json(self, mock_print):
         """Test validate_all with invalid JSON in index.json"""
         index_path = os.path.join(self.course_dir, "index.json")
@@ -188,9 +195,11 @@ class TestValidation(unittest.TestCase):
 
         result = validate_all(self.course_dir)
         self.assertFalse(result)
-        mock_print.assert_any_call("[-]json-syntax                                        failed - Invalid JSON")
+        mock_print.assert_any_call(
+            "[-]json-syntax                                        failed - Invalid JSON"
+        )
 
-    @patch('builtins.print')
+    @patch("builtins.print")
     def test_validate_all_missing_step(self, mock_print):
         """Test validate_all with missing step file"""
         # Create valid course first
@@ -201,7 +210,10 @@ class TestValidation(unittest.TestCase):
 
         result = validate_all(self.course_dir)
         self.assertFalse(result)
-        mock_print.assert_any_call("[-]step-1                                             failed - Missing step1/step1.md")
+        mock_print.assert_any_call(
+            "[-]step-1                                             failed - Missing step1/step1.md"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

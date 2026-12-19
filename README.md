@@ -104,11 +104,13 @@ After running the tool, your directory structure will be updated to:
     ├── index.json
     ├── step1.md
     ├── step2
-        └── step2.md (previously step1.md content)
+        └── step2.md (the new step)
     └── step3
-        └── step3.md (previously step2.md content)
+        └── step3.md (previously step2/step2.md)
 
-The `index.json` file will also be updated to include the new step and renumber existing steps accordingly.
+Everything in a step folder moves with its step. The `index.json` file will also be updated to include the new step and renumber existing steps accordingly.
+
+A step number can be used only once. If both `step1.md` and `step1/` exist, the tool names them and changes nothing.
 
 Before:
 

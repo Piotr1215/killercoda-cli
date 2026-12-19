@@ -16,11 +16,12 @@ backends = {
     "kubernetes-kubeadm-2nodes": "Kubernetes kubeadm 2 nodes",
     "kubernetes-kubeadm-1node-4GB": "Kubeadm cluster with one control plane, taint removed, ready to schedule workload, 4GB environment",
     "ubuntu-4GB": "Ubuntu 20.04 with Docker and Podman, 4GB environment",
-    "ubuntu": "Ubuntu 20.04"
+    "ubuntu": "Ubuntu 20.04",
 }
 
 time_choices = [f"{i} minutes" for i in range(15, 50, 5)]
 difficulty_choices = ["beginner", "intermediate", "advanced"]
+
 
 def get_value(prompt, value_type, choices=None):
     """
@@ -35,18 +36,19 @@ def get_value(prompt, value_type, choices=None):
         User's input value
     """
     if choices:
-        question = [inquirer.List('choice', message=prompt, choices=choices)]
+        question = [inquirer.List("choice", message=prompt, choices=choices)]
         answer = inquirer.prompt(question)
-        return answer['choice']
+        return answer["choice"]
     else:
         if value_type == "boolean":
-            question = [inquirer.Confirm('confirm', message=prompt, default=True)]
+            question = [inquirer.Confirm("confirm", message=prompt, default=True)]
             answer = inquirer.prompt(question)
-            return answer['confirm']
+            return answer["confirm"]
         else:
-            question = [inquirer.Text('value', message=prompt)]
+            question = [inquirer.Text("value", message=prompt)]
             answer = inquirer.prompt(question)
-            return answer['value']
+            return answer["value"]
+
 
 def populate_schema(schema, parent_key=""):
     """
@@ -70,7 +72,9 @@ def populate_schema(schema, parent_key=""):
             else:
                 result[key] = []
                 while True:
-                    add_item = get_value(f"Do you want to add an item to the list '{full_key}'?", "boolean")
+                    add_item = get_value(
+                        f"Do you want to add an item to the list '{full_key}'?", "boolean"
+                    )
                     if add_item:
                         result[key].append(populate_schema(value_type[0], full_key))
                     else:
@@ -79,12 +83,15 @@ def populate_schema(schema, parent_key=""):
             if full_key == "time":
                 result[key] = get_value(f"Select value for {full_key}", value_type, time_choices)
             elif full_key == "difficulty":
-                result[key] = get_value(f"Select value for {full_key}", value_type, difficulty_choices)
+                result[key] = get_value(
+                    f"Select value for {full_key}", value_type, difficulty_choices
+                )
             elif full_key == "backend.imageid":
                 result[key] = get_value(f"Select value for {full_key}", value_type, backends)
             else:
                 result[key] = get_value(f"Enter value for {full_key}", value_type)
     return result
+
 
 def init_project():
     """
@@ -105,19 +112,8 @@ def init_project():
         "description": "string",
         "difficulty": "string",
         "time": "string",
-        "details": {
-            "steps": [
-                {}
-            ],
-            "assets": {
-                "host01": [
-                    {}
-                ]
-            }
-        },
-        "backend": {
-            "imageid": "string"
-        }
+        "details": {"steps": [{}], "assets": {"host01": [{}]}},
+        "backend": {"imageid": "string"},
     }
 
     populated_data = populate_schema(schema)

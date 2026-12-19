@@ -20,7 +20,7 @@ class TestFileOperationsSecurity(unittest.TestCase):
 
     def setUp(self):
         """Set up test environment."""
-        self.test_dir = '/tmp/test_file_ops_security'
+        self.test_dir = "/tmp/test_file_ops_security"
         os.makedirs(self.test_dir, exist_ok=True)
         self.original_dir = os.getcwd()
         os.chdir(self.test_dir)
@@ -30,6 +30,7 @@ class TestFileOperationsSecurity(unittest.TestCase):
         os.chdir(self.original_dir)
         # Clean up test directory
         import shutil
+
         if os.path.exists(self.test_dir):
             shutil.rmtree(self.test_dir)
 
@@ -38,9 +39,9 @@ class TestFileOperationsSecurity(unittest.TestCase):
     def test_security_rejects_path_traversal_dotdot(self):
         """SECURITY: Reject path traversal with .. in path"""
         dangerous_paths = [
-            '../etc/passwd',
-            'step1/../../../etc/passwd',
-            'step1/../../secrets.txt',
+            "../etc/passwd",
+            "step1/../../../etc/passwd",
+            "step1/../../secrets.txt",
         ]
 
         for dangerous_path in dangerous_paths:
@@ -52,9 +53,9 @@ class TestFileOperationsSecurity(unittest.TestCase):
     def test_security_rejects_absolute_paths(self):
         """SECURITY: Reject absolute paths starting with /"""
         dangerous_paths = [
-            '/etc/passwd',
-            '/tmp/secrets',
-            '/var/www/html/index.html',
+            "/etc/passwd",
+            "/tmp/secrets",
+            "/var/www/html/index.html",
         ]
 
         for dangerous_path in dangerous_paths:
@@ -67,8 +68,8 @@ class TestFileOperationsSecurity(unittest.TestCase):
         """SECURITY: Reject URL-encoded path traversal"""
         # URL encoded: %2e%2e%2f = ../
         dangerous_paths = [
-            '%2e%2e%2fpasswd',
-            'step1%2f%2e%2e%2fsecrets',
+            "%2e%2e%2fpasswd",
+            "step1%2f%2e%2e%2fsecrets",
         ]
 
         for dangerous_path in dangerous_paths:
@@ -77,18 +78,16 @@ class TestFileOperationsSecurity(unittest.TestCase):
                     FileOperation("write_file", dangerous_path, content="hack")
                 # Should catch encoded characters or traversal
                 error_msg = str(cm.exception).lower()
-                self.assertTrue(
-                    "path traversal" in error_msg or "invalid character" in error_msg
-                )
+                self.assertTrue("path traversal" in error_msg or "invalid character" in error_msg)
 
     # ==================== Null Byte Injection Tests ====================
 
     def test_security_rejects_null_byte_in_path(self):
         """SECURITY: Reject null bytes in file paths"""
         dangerous_paths = [
-            'test\x00.md',
-            'step1/test.md\x00.jpg',  # Classic null byte attack
-            'safe.txt\x00../../../../etc/passwd',
+            "test\x00.md",
+            "step1/test.md\x00.jpg",  # Classic null byte attack
+            "safe.txt\x00../../../../etc/passwd",
         ]
 
         for dangerous_path in dangerous_paths:
@@ -102,11 +101,11 @@ class TestFileOperationsSecurity(unittest.TestCase):
     def test_security_prevents_symlink_following_outside_cwd(self):
         """SECURITY: Prevent following symlinks outside current directory"""
         # Create a symlink pointing outside current directory
-        os.makedirs('step1', exist_ok=True)
+        os.makedirs("step1", exist_ok=True)
 
         # Skip if system doesn't support symlinks (Windows without admin)
         try:
-            os.symlink('/etc', 'step1/link_to_etc')
+            os.symlink("/etc", "step1/link_to_etc")
         except (OSError, NotImplementedError):
             self.skipTest("System doesn't support symlinks")
 
@@ -120,9 +119,8 @@ class TestFileOperationsSecurity(unittest.TestCase):
 
         error_msg = str(cm.exception).lower()
         self.assertTrue(
-            "outside working directory" in error_msg or
-            "resolves outside" in error_msg,
-            f"Expected security error, got: {cm.exception}"
+            "outside working directory" in error_msg or "resolves outside" in error_msg,
+            f"Expected security error, got: {cm.exception}",
         )
 
     # ==================== Special Character Tests ====================
@@ -130,8 +128,8 @@ class TestFileOperationsSecurity(unittest.TestCase):
     def test_security_handles_newlines_in_path(self):
         """SECURITY: Reject or sanitize newlines in paths"""
         dangerous_paths = [
-            'test\nfile.md',
-            'step1/test\r\ndata.txt',
+            "test\nfile.md",
+            "step1/test\r\ndata.txt",
         ]
 
         for dangerous_path in dangerous_paths:
@@ -145,22 +143,22 @@ class TestFileOperationsSecurity(unittest.TestCase):
         # Unicode should work for legitimate use cases
         # but shouldn't break security validations
         unicode_paths = [
-            'step1/测试.md',  # Chinese
-            'step1/🔥_test.md',  # Emoji
-            'step1/café.md',  # Accented characters
+            "step1/测试.md",  # Chinese
+            "step1/🔥_test.md",  # Emoji
+            "step1/café.md",  # Accented characters
         ]
 
         for unicode_path in unicode_paths:
             with self.subTest(path=unicode_path):
                 # Should either work or fail gracefully (not crash)
                 try:
-                    op = FileOperation("write_file", unicode_path, content="test")
+                    FileOperation("write_file", unicode_path, content="test")
                     # If it succeeds, verify path is still safe
                     resolved = os.path.abspath(unicode_path)
                     current_dir = os.getcwd()
                     self.assertTrue(
                         resolved.startswith(current_dir),
-                        f"Unicode path {unicode_path} escaped current directory"
+                        f"Unicode path {unicode_path} escaped current directory",
                     )
                 except ValueError as e:
                     # If it fails, should have clear error message
@@ -195,8 +193,8 @@ class TestFileOperationsSecurity(unittest.TestCase):
     def test_security_chmod_validates_paths(self):
         """SECURITY: chmod operations also validate paths"""
         # Create a safe file first
-        with open('test.txt', 'w') as f:
-            f.write('test')
+        with open("test.txt", "w") as f:
+            f.write("test")
 
         # Try to chmod dangerous path
         with self.assertRaises(ValueError) as cm:
@@ -207,8 +205,8 @@ class TestFileOperationsSecurity(unittest.TestCase):
     def test_security_chmod_prevents_overly_permissive_modes(self):
         """SECURITY: Warn on overly permissive chmod (world-writable)"""
         # Create a file
-        with open('test.txt', 'w') as f:
-            f.write('test')
+        with open("test.txt", "w") as f:
+            f.write("test")
 
         # World-writable files are dangerous
         dangerous_modes = [
@@ -220,7 +218,7 @@ class TestFileOperationsSecurity(unittest.TestCase):
             with self.subTest(mode=oct(mode)):
                 # This is more of a warning than a hard error
                 # But in security-critical environments, might want to prevent
-                op = FileOperation("chmod", "test.txt", mode=mode)
+                FileOperation("chmod", "test.txt", mode=mode)
                 # Document that this is allowed but potentially dangerous
                 # A stricter implementation might raise ValueError here
 
@@ -229,9 +227,9 @@ class TestFileOperationsSecurity(unittest.TestCase):
     def test_security_rename_validates_both_source_and_dest(self):
         """SECURITY: Rename validates both source and destination paths"""
         # Create source file
-        os.makedirs('step1', exist_ok=True)
-        with open('step1/source.txt', 'w') as f:
-            f.write('test')
+        os.makedirs("step1", exist_ok=True)
+        with open("step1/source.txt", "w") as f:
+            f.write("test")
 
         # Bad source
         with self.assertRaises(ValueError):
@@ -244,5 +242,5 @@ class TestFileOperationsSecurity(unittest.TestCase):
             execute_file_operations([op])
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()
